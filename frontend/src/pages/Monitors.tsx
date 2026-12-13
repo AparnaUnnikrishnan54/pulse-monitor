@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
 import AddMonitorModal from "../components/AddMonitorModal";
+import EditMonitorModal from "../components/EditMonitorModal";
 
 interface Monitor {
   _id: string;
@@ -20,6 +21,7 @@ function Monitors() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingMonitor, setEditingMonitor] = useState<Monitor | null>(null);
 
   const fetchMonitors = async () => {
     try {
@@ -27,7 +29,7 @@ function Monitors() {
       setError("");
 
       const response = await api.get("/monitors");
-setMonitors(response.data.monitors);
+      setMonitors(response.data.monitors);
     } catch (err: any) {
       setError(err.response?.data?.message || "Failed to fetch monitors");
     } finally {
@@ -38,24 +40,24 @@ setMonitors(response.data.monitors);
   useEffect(() => {
     fetchMonitors();
   }, []);
-const handleDelete = async (id: string) => {
-  const confirmed = window.confirm(
-    "Are you sure you want to delete this monitor?"
-  );
-
-  if (!confirmed) return;
-
-  try {
-    await api.delete(`/monitors/${id}`);
-
-    // Remove the deleted monitor from the UI
-    setMonitors((prev) =>
-      prev.filter((monitor) => monitor._id !== id)
+  const handleDelete = async (id: string) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this monitor?"
     );
-  } catch (err: any) {
-    alert(err.response?.data?.message || "Failed to delete monitor");
-  }
-};
+
+    if (!confirmed) return;
+
+    try {
+      await api.delete(`/monitors/${id}`);
+
+      // Remove the deleted monitor from the UI
+      setMonitors((prev) =>
+        prev.filter((monitor) => monitor._id !== id)
+      );
+    } catch (err: any) {
+      alert(err.response?.data?.message || "Failed to delete monitor");
+    }
+  };
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -115,21 +117,26 @@ const handleDelete = async (id: string) => {
                     </span>
                   </td>
                   <td className="px-5 py-4">
-                   <div className="flex items-center gap-3">
-  <a
-    href={`/monitors/${monitor._id}`}
-    className="font-medium text-blue-600 hover:underline"
-  >
-    View Details
-  </a>
-
-  <button
-    onClick={() => handleDelete(monitor._id)}
-    className="font-medium text-red-600 hover:underline"
-  >
-    Delete
-  </button>
-</div>
+                    <div className="flex items-center gap-3">
+                      <a
+                        href={`/monitors/${monitor._id}`}
+                        className="font-medium text-blue-600 hover:underline"
+                      >
+                        View Details
+                      </a>
+                      <button
+                        onClick={() => setEditingMonitor(monitor)}
+                        className="font-medium text-indigo-600 hover:underline"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(monitor._id)}
+                        className="font-medium text-red-600 hover:underline"
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -141,6 +148,14 @@ const handleDelete = async (id: string) => {
       {showAddModal && (
         <AddMonitorModal
           onClose={() => setShowAddModal(false)}
+          onSuccess={fetchMonitors}
+        />
+      )}
+
+      {editingMonitor && (
+        <EditMonitorModal
+          monitor={editingMonitor}
+          onClose={() => setEditingMonitor(null)}
           onSuccess={fetchMonitors}
         />
       )}
