@@ -17,7 +17,7 @@ app.use(
   cors({
     origin: [
       "http://localhost:5173",
-      "https://pulse-monitor-vert.vercel.app"
+      "https://pulse-monitor-git-main-2026-de46.vercel.app"
     ],
     credentials: true
   })
