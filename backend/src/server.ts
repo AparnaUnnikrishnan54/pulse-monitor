@@ -18,8 +18,7 @@ app.use(
     origin: [
       "http://localhost:5173",
       "https://pulse-monitor-git-main-2026-de46.vercel.app"
-    ],
-    credentials: true
+    ]
   })
 );
 app.use(express.json());
