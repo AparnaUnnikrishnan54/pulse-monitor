@@ -35,14 +35,6 @@ interface RecentCheck {
   checkedAt: string;
 }
 
-interface UptimeData {
-  totalChecks: number;
-  successfulChecks: number;
-  failedChecks: number;
-  uptimePercentage: number | null;
-}
-
-
 function Dashboard() {
   const [monitors, setMonitors] = useState<Monitor[]>([]);
   const [overallUptime, setOverallUptime] = useState<number | null>(null);
